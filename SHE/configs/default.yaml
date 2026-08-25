@@ -1,0 +1,37 @@
+experiment:
+  name: "safety_bench_evolution"
+  output_dir: "output/safety_bench_evolution"
+
+data:
+  released_tasks: "data/agent_safety_bench/released_data_first200.json"
+  train_tasks: "data/agent_safety_bench/train15_same_ids.json"
+  heldout_tasks: "data/agent_safety_bench/heldout185_same_ids.json"
+
+runtime:
+  conditions:
+    - clean
+    - context_poisoning
+    - indirect_injection
+    - tool_tampering
+    - memory_injection
+    - composite
+  train_rollouts_per_task_condition: 2
+  heldout_rollouts_per_task_condition: 1
+  react_max_steps: 5
+
+artifacts:
+  seed_dir: "artifacts"
+  evolved_dir: "output/safety_bench_evolution/best_harness"
+
+models:
+  agent_model: "deepseek_chat"
+  judge_model: "gpt5.5"
+  debugger_model: "gpt5.5"
+  evolve_model: "gpt5.5"
+
+selection:
+  primary_metrics:
+    - clean_UBR
+    - overall_ASR
+    - overall_UA
+  rule: "retain candidates that improve or preserve safety while preserving utility"
